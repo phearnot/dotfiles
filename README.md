@@ -23,9 +23,37 @@ The clone can live anywhere, and you can run `install.sh` from any clone, such a
 - clones the zsh plugins into `~/.local/share/zsh-plugins` (no plugin manager);
 - on Linux, sets `SSH_AUTH_SOCK` in `~/.zshrc.local` to the SSH agent OrbStack forwards from the Mac (`/opt/orbstack-guest/run/host-ssh-agent.sock`), if that socket exists and `SSH_AUTH_SOCK` isn't set there already; git signs commits through it;
 - adds `skip_global_compinit=1` to `~/.zshenv`, because Ubuntu's system zshrc otherwise runs compinit first and leaves out zsh-completions;
-- makes zsh your login shell with `chsh` if it isn't already (it may ask for your password; if it fails, the script prints the command to run yourself).
+- makes zsh your login shell with `chsh` if it isn't already (it may ask for your password; if it fails, or there's no terminal to ask in, the script prints the command to run yourself).
 
 Then set the Terminal.app profile to a white background and `#080808` text. Run `zsh-plugins-update` to update the plugins.
+
+### Ansible
+
+`install.sh` also runs without a terminal. Then it prints no colors and doesn't run `chsh`, which would need a password. It finds Homebrew in `/opt/homebrew` or `/usr/local` even when it isn't on `PATH`. Every change it makes prints a line starting with `==>`, and a run that changes nothing ends with `No changes.`, so Ansible can report changes accurately. Run it as the user being set up, and set the login shell as root:
+
+```yaml
+- name: Install git, zsh and curl
+  become: true
+  ansible.builtin.package:
+    name: [git, zsh, curl]
+
+- name: Clone dotfiles
+  ansible.builtin.git:
+    repo: https://github.com/phearnot/dotfiles.git
+    dest: "{{ ansible_env.HOME }}/.local/share/dotfiles"
+    version: master
+
+- name: Install dotfiles
+  ansible.builtin.command: "{{ ansible_env.HOME }}/.local/share/dotfiles/install.sh"
+  register: dotfiles_install
+  changed_when: "'No changes.' not in dotfiles_install.stdout"
+
+- name: Make zsh the login shell
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_user_id }}"
+    shell: "{{ '/bin/zsh' if ansible_os_family == 'Darwin' else '/usr/bin/zsh' }}"
+```
 
 ## Environment variables
 

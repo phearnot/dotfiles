@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Set up the IntelliJ IDEA Light terminal config on macOS or Linux.
 # Safe to rerun: steps already done are skipped, replaced files are backed up.
+# Runs without a terminal too (Ansible, CI): every change prints a "==>" line,
+# and a run that changes nothing ends with "No changes."
 set -euo pipefail
 
 plugins_dir=${XDG_DATA_HOME:-$HOME/.local/share}/zsh-plugins
@@ -11,8 +13,14 @@ plugins=(
   zdharma-continuum/fast-syntax-highlighting
 )
 
-say()  { printf '\033[38;2;0;51;179m==>\033[0m %s\n' "$*"; }
-warn() { printf '\033[38;2;178;50;71mwarning:\033[0m %s\n' "$*" >&2; }
+# Colors only on a terminal, so logs (Ansible's included) get plain text.
+if [[ -t 1 ]]; then blue=$'\033[38;2;0;51;179m' red=$'\033[38;2;178;50;71m' reset=$'\033[0m'
+else blue='' red='' reset=''; fi
+changed=0
+# say reports a change; anything that isn't one goes through note or warn.
+say()  { changed=1; printf '%s==>%s %s\n' "$blue" "$reset" "$*"; }
+note() { printf '%s\n' "$*"; }
+warn() { printf '%swarning:%s %s\n' "$red" "$reset" "$*" >&2; }
 need() { command -v "$1" >/dev/null || { warn "$1 is required; install it and rerun."; exit 1; }; }
 
 need git
@@ -37,11 +45,19 @@ else
 fi
 
 # GNU ls and grep: macOS's BSD versions ignore LS_COLORS and GREP_COLORS.
+# Homebrew is looked up in its standard places too: shells without a login
+# profile (Ansible, cron) don't have it on PATH.
 if [[ $(uname -s) == Darwin ]]; then
-  if command -v brew >/dev/null; then
-    say "Installing GNU coreutils and grep with Homebrew"
-    brew list coreutils >/dev/null 2>&1 || brew install coreutils
-    brew list grep >/dev/null 2>&1 || brew install grep
+  brew=$(command -v brew || true)
+  for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [[ -z $brew && -x $b ]] && brew=$b
+  done
+  if [[ -n $brew ]]; then
+    for f in coreutils grep; do
+      "$brew" list "$f" >/dev/null 2>&1 && continue
+      say "Installing GNU $f with Homebrew"
+      "$brew" install "$f"
+    done
   else
     warn "Homebrew not found: ls and grep will not use the IDEA colors. Install Homebrew and rerun."
   fi
@@ -117,7 +133,7 @@ if [[ $(uname -s) == Linux ]]; then
     say "Set SSH_AUTH_SOCK in ~/.zshrc.local"
   elif [[ -z ${SSH_AUTH_SOCK:-} ]]; then
     # Plain Linux without an agent (desktop sessions and ssh -A set SSH_AUTH_SOCK themselves).
-    echo "Note: no SSH agent found. To sign commits here, set SSH_AUTH_SOCK in ~/.zshrc.local," \
+    note "Note: no SSH agent found. To sign commits here, set SSH_AUTH_SOCK in ~/.zshrc.local," \
       "or set user.signingkey in ~/.gitconfig to your private key file (e.g. ~/.ssh/id_ed25519)."
   fi
 fi
@@ -134,8 +150,11 @@ if [[ ! -x $HOME/.local/bin/mise ]]; then
   say "Installing mise"
   curl -fsSL https://mise.run | sh
 fi
-say "Installing tools with mise"
-"$HOME/.local/bin/mise" install --yes
+# Run from $HOME so only the global config (linked above) counts.
+if [[ -n $(cd "$HOME" && "$HOME/.local/bin/mise" ls --current --missing) ]]; then
+  say "Installing tools with mise"
+  (cd "$HOME" && "$HOME/.local/bin/mise" install --yes)
+fi
 
 # zsh plugins: plain shallow clones, loaded in order by .zshrc.
 for p in "${plugins[@]}"; do
@@ -149,7 +168,8 @@ done
 rm -f "$HOME/.zcompdump"
 
 # Make zsh the login shell: this config only applies in zsh. Last, so a failed
-# or cancelled password prompt doesn't block the steps above.
+# or cancelled password prompt doesn't block the steps above. chsh asks for a
+# password, so without a terminal it is left to whoever runs this as root.
 zsh_path=$(command -v zsh)
 if [[ $(uname -s) == Darwin ]]; then
   login_shell=$(dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}')
@@ -159,17 +179,23 @@ fi
 if [[ ${login_shell##*/} != zsh ]]; then
   if ! grep -qx "$zsh_path" /etc/shells; then
     warn "$zsh_path is not in /etc/shells. Add it (sudo), then run: chsh -s $zsh_path"
+  elif [[ ! -t 0 ]]; then
+    warn "No terminal for chsh's password prompt: login shell not changed. Run chsh -s $zsh_path, or set it as root (Ansible: the user module's shell option)."
   else
     say "Changing your login shell to zsh (chsh may ask for your password)"
     chsh -s "$zsh_path" || warn "chsh failed. Run it yourself: chsh -s $zsh_path"
   fi
 fi
 
-cat <<EOF
-
-Done. Open a new terminal window.
-Terminal.app: in Settings > Profiles, set the background to white and the text to #080808.
-Update plugins later with: zsh-plugins-update
-EOF
-[[ -d $HOME/.antidote ]] && echo "antidote is no longer used: you can delete ~/.antidote, ~/.zsh_plugins.txt, ~/.zsh_plugins.zsh and ~/.cache/antidote."
+if (( changed )); then
+  note
+  note "Done. Open a new terminal window."
+else
+  note "No changes."
+fi
+if [[ -t 1 ]]; then
+  note "Terminal.app: in Settings > Profiles, set the background to white and the text to #080808."
+  note "Update plugins later with: zsh-plugins-update"
+fi
+[[ -d $HOME/.antidote ]] && note "antidote is no longer used: you can delete ~/.antidote, ~/.zsh_plugins.txt, ~/.zsh_plugins.zsh and ~/.cache/antidote."
 exit 0
