@@ -1,0 +1,137 @@
+palette = "intellij_light"
+command_timeout = 500
+continuation_prompt = '[∙](muted) '
+add_newline = false
+
+format = """
+$username\
+$hostname\
+$localip\
+$shlvl\
+$directory\
+$git_branch\
+$git_commit\
+$git_state\
+$git_metrics\
+$git_status\
+$hg_branch\
+$hg_state\
+$pijul_channel\
+$docker_context\
+($package\
+$bun\
+$c\
+$cmake\
+$cpp\
+$deno\
+$dotnet\
+$golang\
+$gradle\
+$java\
+$kotlin\
+$maven\
+$python\
+$rust\
+$solidity\
+$conda\
+)\
+$direnv\
+$env_var\
+$mise\
+$custom\
+$sudo\
+$line_break\
+$jobs\
+$battery\
+$time\
+$status\
+$container\
+$netns\
+$os\
+$shell\
+$character"""
+
+[cmd_duration]
+min_time = 2000
+
+# IntelliJ IDEA Light.icls
+[palettes.intellij_light]
+text = "#080808"
+muted = "#5a5d6b"
+"black" = "#080808"
+"white" = "#080808"
+"red" = "#b23247"
+"green" = "#067d17"
+"blue" = "#0033b3"
+"bright-blue" = "#0033b3"
+"cyan" = "#0033b3"
+"bright-cyan" = "#0033b3"
+"purple" = "#871094"
+"yellow" = "#871094"
+"bright-yellow" = "#871094"
+
+[c]
+style = "green bold"
+
+[cpp]
+style = "green bold"
+
+[java]
+symbol = " "
+format = '[${symbol}(${version} )]($style)'
+version_format = '${raw}'
+
+[git_branch]
+symbol = " "
+format = '[$symbol$branch(:$remote_branch)]($style) '
+
+[git_status]
+conflicted = " "                           # nf-fa-warning
+ahead = " "                                # nf-fa-arrow_up
+behind = " "                               # nf-fa-arrow_down
+diverged = "  "
+untracked = " "                            # nf-fa-question
+stashed = " "                              # nf-fa-archive
+modified = " "                             # nf-fa-pencil
+staged = " "                               # nf-fa-plus
+renamed = " "                              # nf-fa-exchange
+deleted = " "                              # nf-fa-minus
+format = '([$all_status$ahead_behind]($style))'
+
+[hostname]
+ssh_symbol = " "
+format = '[$ssh_symbol$hostname]($style) '
+
+[maven]
+symbol = " "
+format = '[$symbol($version )]($style)'
+version_format = '${raw}'
+
+[package]
+style = "yellow bold"
+symbol = "󰏗 "
+format = '[$symbol$version]($style) '
+version_format = '${raw}'
+
+[python]
+symbol = " "
+format = '[${symbol}(${version} )]($style)'
+style = "green bold"
+
+[rust]
+symbol = "󱘗 "
+format = '[${symbol}(${version} )]($style)'
+
+[container]
+style = "bold muted"
+
+[docker_context]
+symbol = " "
+format = '[$symbol$context]($style) '
+
+[username]
+format = '[$user]($style)'
+
+# Shown inside tmpsh (bin/tmpsh), whose directory is deleted on exit.
+[env_var.TMPSH]
+format = "[tmp ](bold purple)"

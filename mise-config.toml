@@ -1,0 +1,9 @@
+# Linked to ~/.config/mise/config.toml by install.sh.
+[tools]
+gh = "latest"
+starship = "latest"
+fzf = "latest"
+jq = "latest"
+# Default JDK (mise also sets JAVA_HOME). Pin another per project with
+# `mise use java@temurin-17` in the project directory.
+java = "temurin-25"

@@ -1,5 +1,17 @@
+# Shared git config, linked to ~/.config/git/config by install.sh.
+# Git reads ~/.gitconfig after this file, so host-specific settings there win
+# (user, signing). `git config --global` writes there too, never here.
+# Colors: IntelliJ IDEA Light.icls, mapped like the Starship palette
+# (red #b23247, yellow -> purple #871094, green #067d17, blue #0033b3).
+
+# Identity only. Signing (user.signingkey, commit.gpgsign, gpg.ssh.program)
+# is per host, in ~/.gitconfig.
+[user]
+    name = Sergey Nazarov
+    email = phearnot@renee.ru
+
 [pretty]
-    ol = %Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cs) %C(bold blue)<%an>%Creset
+    ol = "%C(#b23247)%h%C(reset) -%C(#871094)%d%C(reset) %s %C(#067d17)(%cs) %C(bold #0033b3)<%an>%C(reset)"
 
 [alias]
     pp = pull -p
@@ -8,13 +20,13 @@
     br = branch
     co = checkout
     df = diff
-    lg = log --graph --date=short --pretty=ol 
+    lg = log --graph --date=short --pretty=ol
     who = shortlog -s --
     h = help
     fix = commit --amend --no-edit
     med = commit --amend --only
     whatis = show -s --pretty=ol --date=short
-    aliases = !git config --get-regexp 'alias.*' | colrm 1 6 | sed 's/[ ]/ = /'
+    aliases = !git config --get-regexp '^alias[.]' | sed -e 's/^alias[.]//' -e 's/ / = /'
     ff = merge --ff-only @{upstream}
     m = merge --no-ff
     rh = reset --hard
@@ -25,26 +37,78 @@
     ui = auto
 
 [color "branch"]
-    current = yellow reverse
-    local = yellow
-    remote = green
+    current = "reverse #871094"
+    local = "#871094"
+    remote = "#067d17"
+    upstream = "#067d17"
+    plain = "#080808"
+
+# Decorations in `git log` / `git show` (not in the ol format, which colors %d itself).
+[color "decorate"]
+    HEAD = "bold #0033b3"
+    branch = "#871094"
+    remoteBranch = "#067d17"
+    tag = "#1750eb"
+    stash = "#5a5d6b"
+    grafted = "#5a5d6b"
+
+# IDEA diff: bold text for file headers, keyword blue for hunk headers,
+# method-declaration teal for the function context.
+[color "diff"]
+    meta = "bold #080808"
+    frag = "#0033b3"
+    func = "#00627a"
+    commit = "#871094"
+    old = "#b23247"
+    new = "#067d17"
+    context = "#080808"
+    whitespace = "reverse #b23247"
+
+# IDEA file status colors: added green, modified blue, unknown (untracked) red,
+# conflicts bright red.
+[color "status"]
+    header = "#8c8c8c"
+    branch = "#871094"
+    localBranch = "#871094"
+    remoteBranch = "#067d17"
+    nobranch = "#b23247"
+    added = "#067d17"
+    updated = "#067d17"
+    changed = "#0033b3"
+    untracked = "#b23247"
+    unmerged = "#de1b2e"
+
+# Same as GREP_COLORS: IDEA search result for matches.
+[color "grep"]
+    match = "#000000 #fcd47e"
+    filename = "#871094"
+    lineNumber = "#1750eb"
+    column = "#1750eb"
+    separator = "#8c8c8c"
+    function = "#00627a"
 
 [push]
     default = upstream
 
 [rerere]
     enabled = 1
-[user]
-    name = Sergey Nazarov
-    email = phearnot@renee.ru
-    signingkey = 1DDA319E2BB724F6
+
+# Signing format is shared and does nothing until a host turns signing on.
+# The key, the program (1Password's op-ssh-sign is macOS-only) and
+# commit.gpgsign are host-specific: see ~/.gitconfig.
+[gpg]
+    format = ssh
+
+[gpg "ssh"]
+    allowedSignersFile = ~/.gitsigners
+
 [core]
     excludesfile = ~/.gitignore
     autocrlf = input
+
 [pull]
     ff = true
-	rebase = true
-[commit]
-	gpgsign = true
-[gpg]
-	program = gpg
+    rebase = true
+
+[worktree]
+    useRelativePaths = true

@@ -1,14 +1,46 @@
 #!/bin/bash
-TMPSH_DIR=`mktemp -d`
-for i in "$@"; do
-  if [[ "$i" == http:* || "$i" == https:* ]]; then
-    echo "[get: $i]"
-    (cd "$TMPSH_DIR" && curl -# -O "$i")
-  elif [[ -e "$i" ]]; then
-    cp -rp "$i" $TMPSH_DIR
+# tmpsh [file|dir|url]...: open a shell in a new temporary directory holding
+# copies of the given files and downloads of the given URLs. The directory
+# ($T inside the shell) is deleted when the shell exits.
+
+T=$(mktemp -d "${TMPDIR:-/tmp}/tmpsh.XXXXXX") || exit 1
+trap 'rm -rf "$T"' EXIT
+trap 'exit 129' HUP     # closed terminal window: still clean up
+trap 'exit 143' TERM
+
+# Copy $1 into $T. On macOS, clone with Apple's cp -c first (APFS copy-on-write:
+# instant, no extra space); /bin/cp because GNU cp from Homebrew may come first
+# on PATH. Fall back to a plain copy if cloning fails, e.g. across volumes.
+copy() {
+  if [[ $(uname -s) == Darwin ]]; then
+    /bin/cp -cRp "$1" "$T/" 2>/dev/null && return
+    rm -rf "$T/${1##*/}"   # drop a partial clone
   fi
+  cp -Rp "$1" "$T/"
+}
+
+for arg in "$@"; do
+  case $arg in
+    http://* | https://* | ftp://*)
+      echo "[get: $arg]"
+      # -f: fail on HTTP errors instead of saving the error page
+      # -L: follow redirects (GitHub release downloads redirect)
+      # -J: use the server's file name when it sends one
+      (cd "$T" && curl -fL#OJ "$arg") || echo "tmpsh: download failed: $arg" >&2
+      ;;
+    *)
+      if [[ -e $arg ]]; then
+        # Strip trailing slashes: macOS cp copies a dir/'s contents, not the dir.
+        src=$arg
+        while [[ $src == */ && $src != / ]]; do src=${src%/}; done
+        copy "$src" || echo "tmpsh: copy failed: $arg" >&2
+      else
+        echo "tmpsh: no such file: $arg" >&2
+      fi
+      ;;
+  esac
 done
-trap 'rm -rf $TMPSH_DIR' EXIT
-cd $TMPSH_DIR
-export T=$TMPSH_DIR
-$SHELL
+
+cd "$T" || exit 1
+export T
+TMPSH=1 "${SHELL:-/bin/sh}"
