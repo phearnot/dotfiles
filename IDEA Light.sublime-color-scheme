@@ -1,0 +1,345 @@
+// IntelliJ IDEA Light for Sublime Text: the colors of Light.icls.
+// Each variable names the Light.icls attribute or color it comes from.
+{
+    "name": "IDEA Light",
+    "author": "Sergey Nazarov",
+    "variables":
+    {
+        "text": "#080808",                 // TEXT
+        "background": "#FFFFFF",           // TEXT
+        "keyword": "#0033B3",              // DEFAULT_KEYWORD
+        "string": "#067D17",               // DEFAULT_STRING
+        "escape": "#0037A6",               // DEFAULT_VALID_STRING_ESCAPE
+        "number": "#1750EB",               // DEFAULT_NUMBER
+        "comment": "#8C8C8C",              // DEFAULT_LINE_COMMENT, DEFAULT_BLOCK_COMMENT, DEFAULT_DOC_COMMENT
+        "doc_tag_value": "#3D3D3D",        // DEFAULT_DOC_COMMENT_TAG_VALUE
+        "field": "#871094",                // DEFAULT_INSTANCE_FIELD, DEFAULT_CONSTANT, DEFAULT_STATIC_FIELD
+        "function_decl": "#00627A",        // DEFAULT_FUNCTION_DECLARATION, DEFAULT_STATIC_METHOD
+        "metadata": "#9E880D",             // DEFAULT_METADATA
+        "attribute": "#174AD4",            // DEFAULT_ATTRIBUTE
+        "entity": "#174BE6",               // DEFAULT_ENTITY
+        "type_parameter": "#007E8A",       // TYPE_PARAMETER_NAME_ATTRIBUTES
+        "custom_tag": "#008077",           // XML_CUSTOM_TAG_NAME
+        "hyperlink": "#006DCC",            // HYPERLINK_ATTRIBUTES
+        "error": "#F50000",                // WRONG_REFERENCES_ATTRIBUTES
+        "regexp": "#264EFF",               // JS.REGEXP
+        "local_variable": "#2A8C7C",       // JS.LOCAL_VARIABLE
+        "yaml_anchor": "#0000E6",          // YAML_ANCHOR
+        "go_package": "#805900",           // GO_PACKAGE
+        "go_type": "#336ECC",              // GO_TYPE_REFERENCE
+        "go_function": "#286D73",          // GO_LOCAL_FUNCTION, GO_EXPORTED_FUNCTION
+        "go_call": "#36666B",              // GO_LOCAL_FUNCTION_CALL, GO_EXPORTED_FUNCTION_CALL
+        "added": "#067D17",                // FILESTATUS_ADDED
+        "removed": "#B23247",              // FILESTATUS_UNKNOWN (as in gitconfig's diff.old)
+        "modified": "#0033B3",             // FILESTATUS_MODIFIED
+        "inline_code": "#F3F3F4",          // DOC_CODE_INLINE
+        "muted": "#5A5D6B"                 // ANNOTATIONS_COLOR
+    },
+    "globals":
+    {
+        "foreground": "var(text)",
+        "background": "var(background)",
+        "caret": "#000000",
+        "line_highlight": "#F5F8FE",                // CARET_ROW_COLOR
+        "selection": "#A6D2FF",                     // SELECTION_BACKGROUND
+        "selection_border": "#A6D2FF",
+        "selection_corner_style": "square",
+        "inactive_selection": "#A6D2FF80",
+        "gutter": "#FFFFFF",                        // GUTTER_BACKGROUND
+        "gutter_foreground": "#AEB3C2",             // LINE_NUMBERS_COLOR
+        "gutter_foreground_highlight": "#767A8A",   // LINE_NUMBER_ON_CARET_ROW_COLOR
+        "line_diff_added": "#7FC784",               // ADDED_LINES_COLOR
+        "line_diff_modified": "#88ADF7",            // MODIFIED_LINES_COLOR
+        "line_diff_deleted": "#767A8A",             // DELETED_LINES_COLOR
+        "line_diff_width": "3",
+        "guide": "#EBECF0",                         // INDENT_GUIDE
+        "stack_guide": "#EBECF0",
+        "active_guide": "#AEB3C2",                  // SELECTED_INDENT_GUIDE
+        "rulers": "#EBECF0",                        // RIGHT_MARGIN_COLOR
+        "invisibles": "#AEB3C2",
+        // Sublime can't put a background behind matched brackets or tags (IDEA's
+        // MATCHED_BRACE_ATTRIBUTES, MATCHED_TAG_NAME), so they are bold instead.
+        // Sublime colors them with *_foreground, which defaults to the text color:
+        // right for brackets, so tags get the tag-name blue explicitly.
+        "brackets_options": "bold",
+        "bracket_contents_options": "bold",
+        "tags_options": "bold",
+        "tags_foreground": "var(keyword)",
+        "find_highlight": "#FCD47E",                // TEXT_SEARCH_RESULT_ATTRIBUTES
+        "find_highlight_foreground": "#000000",
+        "highlight": "#C47233",                     // TEXT_SEARCH_RESULT_ATTRIBUTES stripe
+        "fold_marker": "#414D41",                   // FOLDED_TEXT_ATTRIBUTES
+        "accent": "var(keyword)",
+        "popup_css": "html { background-color: #FFFFFF; color: #080808; } a { color: #006DCC; }"
+    },
+    "rules":
+    [
+        // Comments
+        {
+            "name": "Comment",
+            "scope": "comment, punctuation.definition.comment",
+            "foreground": "var(comment)",
+            "font_style": "italic"
+        },
+        {
+            "name": "Doc comment tag",
+            "scope": "comment.block.documentation keyword.other, comment.block.documentation entity.name.tag, comment.block.documentation storage.type, comment.block.documentation punctuation.definition.keyword",
+            "foreground": "var(comment)",
+            "font_style": "italic underline"
+        },
+        {
+            "name": "Doc comment tag value",
+            "scope": "comment.block.documentation variable.parameter, comment.block.documentation entity.name.type, comment.block.documentation markup.underline.link",
+            "foreground": "var(doc_tag_value)",
+            "font_style": "italic"
+        },
+
+        // Keywords
+        {
+            "name": "Keyword",
+            "scope": "keyword - keyword.operator, keyword.operator.word, keyword.operator.new, keyword.operator.logical.python, storage, constant.language, variable.language, support.type.primitive, support.type.builtin",
+            "foreground": "var(keyword)"
+        },
+        {
+            "name": "Operator",
+            "scope": "keyword.operator - keyword.operator.word - keyword.operator.new",
+            "foreground": "var(text)"
+        },
+
+        // Strings and numbers
+        {
+            "name": "String",
+            "scope": "string, punctuation.definition.string",
+            "foreground": "var(string)"
+        },
+        {
+            "name": "String escape",
+            "scope": "constant.character.escape",
+            "foreground": "var(escape)"
+        },
+        {
+            "name": "Interpolation",
+            "scope": "meta.interpolation, string meta.embedded, string source",
+            "foreground": "var(text)"
+        },
+        {
+            "name": "Interpolation punctuation",
+            "scope": "punctuation.section.interpolation, punctuation.definition.variable, punctuation.section.embedded",
+            "foreground": "var(keyword)"
+        },
+        {
+            "name": "Regular expression",
+            "scope": "string.regexp",
+            "foreground": "var(regexp)"
+        },
+        {
+            "name": "Number",
+            "scope": "constant.numeric",
+            "foreground": "var(number)"
+        },
+
+        // Declarations and identifiers
+        {
+            "name": "Function declaration",
+            "scope": "entity.name.function, meta.method.identifier entity.name, entity.name.method",
+            "foreground": "var(function_decl)"
+        },
+        {
+            "name": "Field, property",
+            "scope": "variable.other.member, variable.other.property, variable.other.object.property, support.variable.property, meta.object-literal.key, entity.name.variable.field, variable.other.field, meta.field.declaration variable",
+            "foreground": "var(field)"
+        },
+        {
+            "name": "Constant, static final field, enum constant",
+            "scope": "variable.other.constant, constant.other, entity.name.constant",
+            "foreground": "var(field)",
+            "font_style": "italic"
+        },
+        {
+            "name": "Type parameter",
+            "scope": "variable.parameter.type, entity.name.type.parameter, meta.generic.declaration variable.parameter",
+            "foreground": "var(type_parameter)"
+        },
+        {
+            "name": "Annotation, decorator",
+            "scope": "meta.annotation, variable.annotation, storage.type.annotation, punctuation.definition.annotation, entity.name.function.decorator, meta.decorator, punctuation.definition.decorator",
+            "foreground": "var(metadata)"
+        },
+        {
+            "name": "Annotation arguments",
+            "scope": "meta.annotation.parameters, meta.decorator meta.function-call.arguments",
+            "foreground": "var(text)"
+        },
+        {
+            "name": "Invalid",
+            "scope": "invalid",
+            "foreground": "var(error)"
+        },
+
+        // Markup: HTML, XML
+        {
+            "name": "Tag name",
+            "scope": "entity.name.tag",
+            "foreground": "var(keyword)"
+        },
+        {
+            "name": "Custom tag name",
+            "scope": "entity.name.tag.custom",
+            "foreground": "var(custom_tag)"
+        },
+        {
+            "name": "Tag attribute",
+            "scope": "entity.other.attribute-name",
+            "foreground": "var(attribute)"
+        },
+        {
+            "name": "Character entity",
+            "scope": "constant.character.entity",
+            "foreground": "var(entity)"
+        },
+
+        // Data: JSON, YAML, INI, properties
+        {
+            "name": "JSON key",
+            "scope": "source.json meta.mapping.key string, source.json meta.mapping.key punctuation.definition.string",
+            "foreground": "var(field)"
+        },
+        {
+            "name": "YAML key",
+            "scope": "source.yaml meta.mapping.key string, source.yaml entity.name.tag",
+            "foreground": "var(keyword)"
+        },
+        {
+            "name": "YAML anchor, alias",
+            "scope": "source.yaml entity.name.other.anchor, source.yaml variable.other.alias, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias",
+            "foreground": "var(yaml_anchor)"
+        },
+        {
+            "name": "TOML, INI key",
+            "scope": "source.toml meta.mapping.key, source.ini entity.name.key, source.ini keyword.other.definition",
+            "foreground": "var(keyword)"
+        },
+
+        // Shell
+        {
+            "name": "Shell variable",
+            "scope": "source.shell variable.other, source.shell variable.parameter, source.shell punctuation.definition.variable",
+            "foreground": "var(field)"
+        },
+        {
+            "name": "Shell builtin",
+            "scope": "source.shell support.function.builtin",
+            "foreground": "var(keyword)"
+        },
+
+        // JavaScript, TypeScript
+        {
+            "name": "JS local variable",
+            "scope": "source.js variable.other.readwrite, source.ts variable.other.readwrite, source.jsx variable.other.readwrite, source.tsx variable.other.readwrite",
+            "foreground": "var(local_variable)"
+        },
+
+        // Go
+        {
+            "name": "Go package",
+            "scope": "source.go variable.other.go - variable.other.member - variable.other.constant, source.go entity.name.namespace",
+            "foreground": "var(go_package)"
+        },
+        {
+            "name": "Go type reference",
+            "scope": "source.go storage.type - support.type",
+            "foreground": "var(go_type)"
+        },
+        {
+            "name": "Go function declaration",
+            "scope": "source.go entity.name.function",
+            "foreground": "var(go_function)"
+        },
+        {
+            "name": "Go function call",
+            "scope": "source.go variable.function",
+            "foreground": "var(go_call)"
+        },
+        {
+            "name": "Go builtin",
+            "scope": "source.go support.function.builtin, source.go support.type.builtin, source.go support.constant.builtin",
+            "foreground": "var(keyword)"
+        },
+
+        // Markdown and other prose markup
+        {
+            "name": "Heading",
+            "scope": "markup.heading, markup.heading punctuation.definition.heading",
+            "foreground": "var(keyword)",
+            "font_style": "bold"
+        },
+        {
+            "name": "Bold",
+            "scope": "markup.bold",
+            "font_style": "bold"
+        },
+        {
+            "name": "Italic",
+            "scope": "markup.italic",
+            "font_style": "italic"
+        },
+        {
+            "name": "Link",
+            "scope": "markup.underline.link, meta.link.inline.description, meta.link.reference.description",
+            "foreground": "var(hyperlink)",
+            "font_style": "underline"
+        },
+        {
+            "name": "Inline code, code block",
+            "scope": "markup.raw",
+            "background": "var(inline_code)"
+        },
+        {
+            "name": "Quote, list marker",
+            "scope": "markup.quote, punctuation.definition.list_item, punctuation.definition.blockquote",
+            "foreground": "var(muted)"
+        },
+
+        // Diff
+        {
+            "name": "Diff file header",
+            "scope": "meta.diff.header, meta.header.from-file, meta.header.to-file",
+            "foreground": "var(text)",
+            "font_style": "bold"
+        },
+        {
+            "name": "Diff hunk header",
+            "scope": "meta.diff.range, meta.range.unified, meta.range.context",
+            "foreground": "var(keyword)"
+        },
+        {
+            "name": "Inserted",
+            "scope": "markup.inserted",
+            "foreground": "var(added)"
+        },
+        {
+            "name": "Deleted",
+            "scope": "markup.deleted",
+            "foreground": "var(removed)"
+        },
+        {
+            "name": "Changed",
+            "scope": "markup.changed",
+            "foreground": "var(modified)"
+        },
+
+        // Region colors used by plugins (linters, LSP, Git gutter)
+        { "scope": "region.redish", "foreground": "#B23247", "background": "#FFE8E8" },
+        { "scope": "region.orangish", "foreground": "#C47233", "background": "#FCD47E" },
+        { "scope": "region.yellowish", "foreground": "#F2BF57", "background": "#FCF4D4" },
+        { "scope": "region.greenish", "foreground": "#067D17", "background": "#E9F5E6" },
+        { "scope": "region.cyanish", "foreground": "#008080", "background": "#C9ECEC" },
+        { "scope": "region.bluish", "foreground": "#0033B3", "background": "#E7EFFD" },
+        { "scope": "region.purplish", "foreground": "#871094", "background": "#EDEBFC" },
+        { "scope": "region.pinkish", "foreground": "#F0A8D2", "background": "#FCE8F4" },
+        { "scope": "diff.inserted", "background": "#E9F5E6" },
+        { "scope": "diff.deleted", "background": "#FFE8E8" },
+        { "scope": "diff.inserted.char", "background": "#7FC78466" },
+        { "scope": "diff.deleted.char", "background": "#FFCCCC" }
+    ]
+}

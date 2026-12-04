@@ -7,8 +7,12 @@
 Needs `git`, `zsh` and `curl`; on macOS, also Homebrew.
 
 ```sh
-git clone <this repo> ~/Projects/idea-color-scheme && ~/Projects/idea-color-scheme/install.sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/phearnot/dotfiles/master/install.sh)"
 ```
+
+This clones the repo into `~/.local/share/dotfiles` (set `DOTFILES_DIR` to choose another place) and runs `install.sh` from there; if the clone exists, it is fast-forwarded first. Use `bash -c`, not `curl … | bash`: piped, the script can't read your password for `chsh`.
+
+The clone can live anywhere, and you can run `install.sh` from any clone, such as a working copy under `~/Projects`. It links files from wherever it is, so keep the clone after installing. The curl install clones over HTTPS, which can't push; to push from that machine, run `git -C ~/.local/share/dotfiles remote set-url origin git@github.com:phearnot/dotfiles.git`.
 
 `install.sh` can be rerun safely. It:
 
@@ -44,6 +48,8 @@ Set `PATH` in `.zshrc`, not `.zshenv`: on macOS, `/etc/zprofile` reorders PATH a
 ## Editor
 
 On macOS, `EDITOR` and `VISUAL` are `subl -w` when Sublime Text is installed; `.zshrc` adds its `subl` to PATH.
+
+`IDEA Light.sublime-color-scheme` is a Sublime Text 4 color scheme with the `Light.icls` colors; each variable in it names the IntelliJ attribute it comes from. When Sublime Text is installed, `install.sh` links it and `Preferences.sublime-settings` (which selects it) into `Packages/User`, backing up existing preferences like the other files. Settings you change in Sublime then go to the repo's copy. Sublime highlights from syntax alone, so colors that IntelliJ takes from code analysis, such as italics for static members or the colors for unused symbols, don't appear.
 
 ## Requirements
 

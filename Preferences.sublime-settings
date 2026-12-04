@@ -1,0 +1,16 @@
+{
+	"save_on_focus_lost": true,
+	"ensure_newline_at_eof_on_save": true,
+	"trim_trailing_white_space_on_save": "all",
+	"font_face": "IosevkaTerm Nerd Font",
+	"font_size": 12,
+	"theme": "Default.sublime-theme",
+	"font_options": ["dlig"],
+	"ignored_packages":
+	[
+		"Vintage",
+	],
+	"color_scheme": "IDEA Light.sublime-color-scheme",
+	"index_files": true,
+	"word_wrap": false,
+}

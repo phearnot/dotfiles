@@ -3,7 +3,6 @@
 # Safe to rerun: steps already done are skipped, replaced files are backed up.
 set -euo pipefail
 
-repo=$(cd "$(dirname "$0")" && pwd -P)
 plugins_dir=${XDG_DATA_HOME:-$HOME/.local/share}/zsh-plugins
 plugins=(
   zsh-users/zsh-completions
@@ -19,6 +18,23 @@ need() { command -v "$1" >/dev/null || { warn "$1 is required; install it and re
 need git
 need zsh
 need curl
+
+# Run from curl (bash -c "$(curl ...)"), this script has no file and no repo
+# around it: clone the repo, or update an existing clone, and run its copy.
+src=${BASH_SOURCE[0]:-}
+if [[ -n $src && -f $(dirname "$src")/.zshrc ]]; then
+  repo=$(cd "$(dirname "$src")" && pwd -P)
+else
+  dest=${DOTFILES_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles}
+  if [[ -d $dest/.git ]]; then
+    say "Updating $dest"
+    git -C "$dest" pull --ff-only -q || warn "Could not update $dest; installing from it as it is."
+  else
+    say "Cloning the dotfiles into $dest"
+    git clone -q https://github.com/phearnot/dotfiles.git "$dest"
+  fi
+  exec bash "$dest/install.sh" "$@"
+fi
 
 # GNU ls and grep: macOS's BSD versions ignore LS_COLORS and GREP_COLORS.
 if [[ $(uname -s) == Darwin ]]; then
@@ -48,6 +64,19 @@ link starship.toml     "$HOME/.config/starship.toml"
 link mise-config.toml  "$HOME/.config/mise/config.toml"
 link gitconfig         "$HOME/.config/git/config"
 link bin/tmpsh         "$HOME/.local/bin/tmpsh"
+
+# Sublime Text settings and color scheme, if Sublime Text is installed.
+if [[ $(uname -s) == Darwin ]]; then
+  subl_dir="$HOME/Library/Application Support/Sublime Text"
+  subl_app=/Applications/Sublime\ Text.app
+else
+  subl_dir=${XDG_CONFIG_HOME:-$HOME/.config}/sublime-text
+  subl_app=$(command -v subl || true)
+fi
+if [[ -d $subl_dir || -e $subl_app ]]; then
+  link Preferences.sublime-settings     "$subl_dir/Packages/User/Preferences.sublime-settings"
+  link "IDEA Light.sublime-color-scheme" "$subl_dir/Packages/User/IDEA Light.sublime-color-scheme"
+fi
 
 # ~/.gitconfig is the host-specific git config: git reads it after the shared
 # one, and `git config --global` writes to it. Create it if missing.
