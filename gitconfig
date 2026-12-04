@@ -103,7 +103,6 @@
     allowedSignersFile = ~/.gitsigners
 
 [core]
-    excludesfile = ~/.gitignore
     autocrlf = input
 
 [pull]

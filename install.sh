@@ -79,6 +79,7 @@ link .zshrc            "$HOME/.zshrc"
 link starship.toml     "$HOME/.config/starship.toml"
 link mise-config.toml  "$HOME/.config/mise/config.toml"
 link gitconfig         "$HOME/.config/git/config"
+link gitignore         "$HOME/.config/git/ignore"
 link bin/tmpsh         "$HOME/.local/bin/tmpsh"
 
 # Sublime Text settings and color scheme, if Sublime Text is installed.

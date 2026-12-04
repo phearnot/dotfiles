@@ -16,7 +16,7 @@ The clone can live anywhere, and you can run `install.sh` from any clone, such a
 
 `install.sh` can be rerun safely. It:
 
-- links `.zshrc`, `starship.toml`, `mise-config.toml` (as `~/.config/mise/config.toml`) and `gitconfig` (as `~/.config/git/config`) into place, backing up any existing files to `*.bak.<timestamp>`;
+- links `.zshrc`, `starship.toml`, `mise-config.toml` (as `~/.config/mise/config.toml`) `gitconfig` (as `~/.config/git/config`) and `gitignore` (as `~/.config/git/ignore`) into place, backing up any existing files to `*.bak.<timestamp>`;
 - creates `~/.gitconfig` for host-specific git settings if it's missing, with 1Password SSH commit signing when 1Password is installed;
 - installs mise, which installs starship, fzf, jq and gh;
 - on macOS, installs GNU `coreutils` and `grep` with Homebrew, because the BSD `ls` and `grep` ignore `LS_COLORS` and `GREP_COLORS`;
@@ -68,6 +68,8 @@ Set `PATH` in `.zshrc`, not `.zshenv`: on macOS, `/etc/zprofile` reorders PATH a
 ## Git
 
 `gitconfig` holds the shared aliases, the `ol` log format and IDEA colors for log, diff, status, branch and grep. Git reads `~/.gitconfig` after it, so that file is the local override. The shared file sets `user.name` and `user.email`; everything about signing is per host in `~/.gitconfig`: `user.signingkey`, `commit.gpgsign` and, on macOS, `gpg.ssh.program` (1Password's `op-ssh-sign`). On Linux, git signs through the SSH agent in `$SSH_AUTH_SOCK` (forwarded by OrbStack, started by the desktop session, or forwarded with `ssh -A`); without an agent, set `user.signingkey` to the private key file, e.g. `~/.ssh/id_ed25519`. The installer writes these as a commented-out block to fill in. `git config --global` writes there as well, never to the repo. In git config, quote any value containing a hex color: an unquoted `#` starts a comment.
+
+`gitignore` is the global ignore list, which git reads from `~/.config/git/ignore`. It covers macOS and Linux file manager clutter, editor files, `.env` files, and build and cache output for Java, Scala, Rust, Node.js and Python. `.idea/` and `build/` are ignored entirely: to commit IntelliJ settings or a real `build/` folder in some repo, use `git add -f` or a `!` rule in that repo's `.gitignore`. Other generic folder names such as `dist/`, `out/` and `bin/` are left out, because some repos keep real files in them; add those per repo. Files git already tracks stay tracked. To see which rule ignores a file, run `git check-ignore -v <file>`.
 
 ## tmpsh
 
