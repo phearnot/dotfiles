@@ -11,6 +11,7 @@ plugins=(
   Aloxaf/fzf-tab
   zsh-users/zsh-autosuggestions
   zdharma-continuum/fast-syntax-highlighting
+  zsh-users/zsh-history-substring-search
 )
 
 # Colors only on a terminal, so logs (Ansible's included) get plain text.

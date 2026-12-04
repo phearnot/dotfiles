@@ -75,10 +75,14 @@ autoload -Uz compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 zstyle ':completion:*' menu no
 
-# Plugins
+# Plugins (history substring search goes after syntax highlighting, as its README asks).
+# Matches found by Up/Down use the IDEA search result colors.
+HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='fg=#000000,bg=#fcd47e'
+HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='fg=#b23247'
+HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
 () {
   local p
-  for p in fzf-tab zsh-autosuggestions fast-syntax-highlighting; do
+  for p in fzf-tab zsh-autosuggestions fast-syntax-highlighting zsh-history-substring-search; do
     [[ -r $ZSH_PLUGINS/$p/$p.plugin.zsh ]] && source $ZSH_PLUGINS/$p/$p.plugin.zsh
   done
 }
@@ -126,8 +130,15 @@ fi
 
 # Keybindings
 bindkey -e
-bindkey '^[[A' history-search-backward
-bindkey '^[[B' history-search-forward
+# Up/Down: cycle through history entries containing what's typed, anywhere in the line.
+# Both arrow key encodings: terminals send ^[O… in application mode.
+if (( $+widgets[history-substring-search-up] )); then
+  bindkey '^[[A' history-substring-search-up   '^[OA' history-substring-search-up
+  bindkey '^[[B' history-substring-search-down '^[OB' history-substring-search-down
+else
+  bindkey '^[[A' history-search-backward '^[OA' history-search-backward
+  bindkey '^[[B' history-search-forward  '^[OB' history-search-forward
+fi
 # Ctrl-R, Ctrl-T, Alt-C. Tab: fzf handles **<Tab>, everything else falls through to fzf-tab.
 (( $+commands[fzf] )) && source <(fzf --zsh)
 
